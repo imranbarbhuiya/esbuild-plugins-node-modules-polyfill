@@ -4,7 +4,7 @@ export default defineConfig({
 	test: {
 		globals: true,
 	},
-	esbuild: {
+	oxc: {
 		target: 'es2022',
 	},
 });

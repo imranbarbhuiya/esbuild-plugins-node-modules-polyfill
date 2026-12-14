@@ -1,6 +1,6 @@
-const { defineConfig } = require('tsdown');
+import { defineConfig } from 'tsdown';
 
-module.exports = defineConfig({
+export default defineConfig({
 	clean: true,
 	dts: true,
 	entry: ['src/index.ts'],
