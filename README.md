@@ -15,14 +15,14 @@ Polyfills nodejs builtin modules and globals for the browser.
 
 ## Features
 
--   Written In Typescript
--   Offers CJS and ESM builds
--   Full TypeScript & JavaScript support
--   Supports `node:` protocol
--   Supports [`browser` field in `package.json`](https://github.com/defunctzombie/package-browser-field-spec)
--   Optionally injects globals
--   Optionally provides empty fallbacks
--   Supports custom polyfill overrides
+- Written In Typescript
+- Offers CJS and ESM builds
+- Full TypeScript & JavaScript support
+- Supports `node:` protocol
+- Supports [`browser` field in `package.json`](https://github.com/defunctzombie/package-browser-field-spec)
+- Optionally injects globals
+- Optionally provides empty fallbacks
+- Supports custom polyfill overrides
 
 ## Install
 
@@ -34,8 +34,8 @@ npm install --save-dev esbuild-plugins-node-modules-polyfill
 ## Usage
 
 ```ts
-import { nodeModulesPolyfillPlugin } from 'esbuild-plugins-node-modules-polyfill';
 import { build } from 'esbuild';
+import { nodeModulesPolyfillPlugin } from 'esbuild-plugins-node-modules-polyfill';
 build({
 	plugins: [nodeModulesPolyfillPlugin()],
 });
@@ -44,8 +44,8 @@ build({
 ### Inject globals when detected:
 
 ```ts
-import { nodeModulesPolyfillPlugin } from 'esbuild-plugins-node-modules-polyfill';
 import { build } from 'esbuild';
+import { nodeModulesPolyfillPlugin } from 'esbuild-plugins-node-modules-polyfill';
 build({
 	plugins: [
 		nodeModulesPolyfillPlugin({
@@ -64,8 +64,8 @@ build({
 ### Configure which modules to polyfill:
 
 ```ts
-import { nodeModulesPolyfillPlugin } from 'esbuild-plugins-node-modules-polyfill';
 import { build } from 'esbuild';
+import { nodeModulesPolyfillPlugin } from 'esbuild-plugins-node-modules-polyfill';
 build({
 	plugins: [
 		nodeModulesPolyfillPlugin({
@@ -76,8 +76,8 @@ build({
 ```
 
 ```ts
-import { nodeModulesPolyfillPlugin } from 'esbuild-plugins-node-modules-polyfill';
 import { build } from 'esbuild';
+import { nodeModulesPolyfillPlugin } from 'esbuild-plugins-node-modules-polyfill';
 build({
 	plugins: [
 		nodeModulesPolyfillPlugin({
@@ -95,8 +95,8 @@ build({
 You can provide custom polyfill implementations for specific modules. This is useful when you need to customize the behavior of a polyfill for your specific use case.
 
 ```ts
-import { nodeModulesPolyfillPlugin } from 'esbuild-plugins-node-modules-polyfill';
 import { build } from 'esbuild';
+import { nodeModulesPolyfillPlugin } from 'esbuild-plugins-node-modules-polyfill';
 build({
 	plugins: [
 		nodeModulesPolyfillPlugin({
@@ -129,6 +129,7 @@ export default customProcess;
 > Custom overrides work with both `process` and `node:process` style imports. You can specify the override with or without the `node:` prefix.
 
 > [!Important]
+>
 > - File paths should be **absolute paths** or **relative to the project root** (where esbuild is executed), not relative to the configuration file. This is important because esbuild will resolve these paths, and relative paths might not work as expected if you run the build command from a different directory.
 > - If a module is specified in both `overrides` and `modules` options (e.g., `overrides: { process: './custom.js' }` and `modules: { process: 'empty' }`), the **override takes precedence** and the `modules` configuration for that module will be ignored.
 
@@ -137,8 +138,8 @@ export default customProcess;
 #### Provide empty polyfills for specific modules:
 
 ```ts
-import { nodeModulesPolyfillPlugin } from 'esbuild-plugins-node-modules-polyfill';
 import { build } from 'esbuild';
+import { nodeModulesPolyfillPlugin } from 'esbuild-plugins-node-modules-polyfill';
 build({
 	plugins: [
 		nodeModulesPolyfillPlugin({
@@ -154,8 +155,8 @@ build({
 #### Provide empty fallbacks for any unpolyfilled modules:
 
 ```ts
-import { nodeModulesPolyfillPlugin } from 'esbuild-plugins-node-modules-polyfill';
 import { build } from 'esbuild';
+import { nodeModulesPolyfillPlugin } from 'esbuild-plugins-node-modules-polyfill';
 build({
 	plugins: [
 		nodeModulesPolyfillPlugin({
@@ -168,8 +169,8 @@ build({
 #### Provide empty fallbacks for any unconfigured modules:
 
 ```ts
-import { nodeModulesPolyfillPlugin } from 'esbuild-plugins-node-modules-polyfill';
 import { build } from 'esbuild';
+import { nodeModulesPolyfillPlugin } from 'esbuild-plugins-node-modules-polyfill';
 build({
 	plugins: [
 		nodeModulesPolyfillPlugin({
@@ -188,8 +189,8 @@ build({
 > The `write` option in `esbuild` must be `false` to support this.
 
 ```ts
-import { nodeModulesPolyfillPlugin } from 'esbuild-plugins-node-modules-polyfill';
 import { build } from 'esbuild';
+import { nodeModulesPolyfillPlugin } from 'esbuild-plugins-node-modules-polyfill';
 const buildResult = await build({
 	write: false,
 	plugins: [
@@ -209,8 +210,8 @@ const buildResult = await build({
 > The `write` option in `esbuild` must be `false` to support this.
 
 ```ts
-import { nodeModulesPolyfillPlugin } from 'esbuild-plugins-node-modules-polyfill';
 import { build } from 'esbuild';
+import { nodeModulesPolyfillPlugin } from 'esbuild-plugins-node-modules-polyfill';
 const buildResult = await build({
 	write: false,
 	plugins: [
@@ -232,8 +233,8 @@ Return an esbuild `PartialMessage` object from the `formatError` function to ove
 > The `write` option in `esbuild` must be `false` to support this.
 
 ```ts
-import { nodeModulesPolyfillPlugin } from 'esbuild-plugins-node-modules-polyfill';
 import { build } from 'esbuild';
+import { nodeModulesPolyfillPlugin } from 'esbuild-plugins-node-modules-polyfill';
 const buildResult = await build({
 	write: false,
 	plugins: [

@@ -1,9 +1,0 @@
-{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"types": ["vitest/globals"],
-		"noEmit": true,
-		"incremental": false
-	},
-	"include": ["src", "globals", "tests", "tsdown.config.js", "vitest.config.ts", "eslint.config.mjs"]
-}

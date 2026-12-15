@@ -27,7 +27,7 @@ describe('Browser Field String Test', () => {
 
 		const absolutePath = buildAbsolutePath('./fixtures/output/browserFieldString.js');
 		expect(existsSync(absolutePath)).toBeTruthy();
-		const result = await readFile(absolutePath, { encoding: 'utf-8' });
+		const result = await readFile(absolutePath, { encoding: 'utf8' });
 		expect(result.length).toBeGreaterThan(100);
 		expect(result).toMatch(/inspect|util|path|join/);
 	});

@@ -1,11 +1,10 @@
 {
-	"eslint.validate": ["typescript"],
-	"editor.tabSize": 4,
-	"editor.useTabStops": true,
-	"editor.insertSpaces": false,
-	"editor.detectIndentation": false,
-	"files.eol": "\n",
 	"editor.codeActionsOnSave": {
-		"source.fixAll": "explicit"
-	}
+		"source.fixAll": "never",
+		"source.fixAll.oxc": "explicit",
+		"source.organizeImports": "never"
+	},
+	"editor.defaultFormatter": "oxc.oxc-vscode",
+	"editor.formatOnSave": true,
+	"files.eol": "\n"
 }

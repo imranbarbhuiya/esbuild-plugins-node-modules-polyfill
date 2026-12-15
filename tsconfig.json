@@ -1,0 +1,17 @@
+{
+	"extends": "./tsconfig.base.json",
+	"compilerOptions": {
+		"types": ["node", "vitest/globals"],
+		"noEmit": true,
+		"incremental": false
+	},
+	"include": [
+		"src",
+		"globals",
+		"tests",
+		"tsdown.config.mts",
+		"vitest.config.mts",
+		"oxlint.config.ts",
+		"oxfmt.config.ts"
+	]
+}

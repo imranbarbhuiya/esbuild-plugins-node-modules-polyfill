@@ -13,8 +13,6 @@ jobs:
     steps:
       - name: Checkout Project
         uses: actions/checkout@v6
-      - name: Add problem matcher
-        run: echo "::add-matcher::.github/problemMatchers/eslint.json"
       - name: Use Node.js v24
         uses: actions/setup-node@v6
         with:
@@ -23,8 +21,10 @@ jobs:
           registry-url: https://registry.npmjs.org/
       - name: Install Dependencies
         run: yarn --immutable
-      - name: Run ESLint
-        run: yarn lint --fix=false
+      - name: Run Oxlint
+        run: yarn lint:check --format github
+      - name: Check Formatting
+        run: yarn format:check
 
   Building:
     name: Build
@@ -58,14 +58,14 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node: [20, 22, 24, 26]
+        node: [22, 24, 26]
       fail-fast: false
     env:
       YARN_IGNORE_NODE: 1
     steps:
       - name: Checkout Project
         uses: actions/checkout@v6
-      - name: Use Node.js v{{ matrix.node }}
+      - name: Use Node.js v${{ matrix.node }}
         uses: actions/setup-node@v6
         with:
           node-version: ${{ matrix.node }}
