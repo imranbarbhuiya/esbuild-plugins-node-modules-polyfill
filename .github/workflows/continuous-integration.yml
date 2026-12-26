@@ -7,9 +7,11 @@ on:
   pull_request:
 
 jobs:
-  Linting:
-    name: Linting
+  Building:
+    name: Lint and build
     runs-on: ubuntu-latest
+    outputs:
+      upload: ${{ steps.upload.outcome }}
     steps:
       - name: Checkout Project
         uses: actions/checkout@v6
@@ -20,33 +22,26 @@ jobs:
           cache: yarn
           registry-url: https://registry.npmjs.org/
       - name: Install Dependencies
+        id: install
         run: yarn --immutable
       - name: Run Oxlint
         run: yarn lint:check --format github
       - name: Check Formatting
         run: yarn format:check
 
-  Building:
-    name: Build
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout Project
-        uses: actions/checkout@v6
-      - name: Add problem matcher
-        run: echo "::add-matcher::.github/problemMatchers/tsc.json"
-      - name: Use Node.js v24
-        uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          cache: yarn
-          registry-url: https://registry.npmjs.org/
-      - name: Install Dependencies
-        run: yarn --immutable
       - name: Build Code
-        run: yarn build
+        id: build
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          echo "::add-matcher::.github/problemMatchers/tsc.json"
+          yarn build
       - name: Run TypeCheck
+        id: typecheck
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: yarn typecheck
       - name: Upload Build
+        id: upload
+        if: ${{ !cancelled() && steps.typecheck.outcome == 'success' }}
         uses: actions/upload-artifact@v4
         with:
           name: dist
@@ -55,6 +50,8 @@ jobs:
   Testing:
     name: Test
     needs: Building
+    # A lint failure shouldn't block tests of a successfully built artifact.
+    if: ${{ !cancelled() && needs.Building.outputs.upload == 'success' }}
     runs-on: ubuntu-latest
     strategy:
       matrix:
