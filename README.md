@@ -255,6 +255,18 @@ const buildResult = await build({
 });
 ```
 
+### Using `worker_threads` inside a worker:
+
+A worker receives `workerData`, `threadId` and the environment data in a message from its parent. In `esm` output, `import` waits for that message. `require`, and any `cjs` or `iife` output, can't wait, so these values are not set until the first message arrives. Read them inside your `parentPort` message handler:
+
+```js
+const workerThreads = require('node:worker_threads');
+
+workerThreads.parentPort.on('message', (message) => {
+	console.log(workerThreads.workerData, message);
+});
+```
+
 ## Buy me some doughnuts
 
 If you want to support me by donating, you can do so by using any of the following methods. Thank you very much in advance!

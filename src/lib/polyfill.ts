@@ -6,6 +6,7 @@ import { loadPackageJSON, resolveModule } from 'local-pkg';
 import { resolve as resolveExports } from 'resolve.exports';
 
 import { normalizeNodeBuiltinPath } from './utils/util.js';
+import { syncWorkerThreadsPlugin } from './worker-threads.js';
 
 async function polyfillPath(importPath: string) {
 	if (!builtinModules.includes(importPath)) {
@@ -59,23 +60,31 @@ export const getCachedPolyfillPath = (importPath: string): Promise<string> => {
 	return promise;
 };
 
-export const polyfillContentAndTransform = async (importPath: string) => {
+interface PolyfillContent {
+	contents: string;
+	exportNames: string[];
+}
+
+export const polyfillContentAndTransform = async (importPath: string): Promise<PolyfillContent> => {
 	const exportFullPath = await getCachedPolyfillPath(importPath);
 
-	const content = (
-		await build({
-			write: false,
-			format: 'esm',
-			bundle: true,
-			entryPoints: [exportFullPath],
-		})
-	).outputFiles[0].text;
+	const { metafile, outputFiles } = await build({
+		write: false,
+		format: 'esm',
+		bundle: true,
+		metafile: true,
+		entryPoints: [exportFullPath],
+		plugins: [syncWorkerThreadsPlugin],
+	});
 
-	return content.replace(/eval\(/g, '(0,eval)(');
+	return {
+		contents: outputFiles[0].text.replace(/eval\(/g, '(0,eval)('),
+		exportNames: Object.values(metafile.outputs)[0].exports,
+	};
 };
 
-const polyfillContentCache: Map<string, Promise<string>> = new Map();
-export const getCachedPolyfillContent = (importPath: string): Promise<string> => {
+const polyfillContentCache: Map<string, Promise<PolyfillContent>> = new Map();
+export const getCachedPolyfillContent = (importPath: string): Promise<PolyfillContent> => {
 	const normalizedImportPath = normalizeNodeBuiltinPath(importPath);
 
 	const cachedPromise = polyfillContentCache.get(normalizedImportPath);
