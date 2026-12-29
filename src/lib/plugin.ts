@@ -6,6 +6,7 @@ import { loadPackageJSON } from 'local-pkg';
 
 import { getCachedPolyfillContent, getCachedPolyfillPath, setPolyfillOverrides } from './polyfill.js';
 import { escapeRegex, commonJsTemplate, normalizeNodeBuiltinPath } from './utils/util.js';
+import { awaitedWorkerThreadsTemplate, needsAwait, WORKER_THREADS } from './worker-threads.js';
 
 import type { OnResolveArgs, OnResolveResult, PartialMessage, Plugin } from 'esbuild';
 import type esbuild from 'esbuild';
@@ -34,7 +35,11 @@ const loader = async (args: esbuild.OnLoadArgs): Promise<esbuild.OnLoadResult> =
 
 		if (isCommonjs) return { loader: 'js', contents: commonJsTemplate({ importPath: args.path }), resolveDir };
 
-		const contents = await getCachedPolyfillContent(args.path);
+		const { contents, exportNames } = await getCachedPolyfillContent(args.path);
+
+		if (args.namespace.endsWith('awaited')) {
+			return { loader: 'js', contents: awaitedWorkerThreadsTemplate(exportNames), resolveDir };
+		}
 
 		return { loader: 'js', contents, resolveDir };
 	} catch (error) {
@@ -59,6 +64,8 @@ export const nodeModulesPolyfillPlugin = (options: NodePolyfillsOptions = {}): P
 
 	if (namespace.endsWith('error')) throw new Error(`namespace ${namespace} must not end with error`);
 
+	if (namespace.endsWith('awaited')) throw new Error(`namespace ${namespace} must not end with awaited`);
+
 	// Set the polyfill overrides
 	if (Object.keys(overrides).length > 0) setPolyfillOverrides(overrides);
 
@@ -67,6 +74,7 @@ export const nodeModulesPolyfillPlugin = (options: NodePolyfillsOptions = {}): P
 		: (modulesOption as Record<string, boolean | 'empty' | 'error'>);
 
 	const commonjsNamespace = `${namespace}-commonjs`;
+	const awaitedNamespace = `${namespace}-awaited`;
 	const emptyNamespace = `${namespace}-empty`;
 	const errorNamespace = `${namespace}-error`;
 
@@ -78,6 +86,9 @@ export const nodeModulesPolyfillPlugin = (options: NodePolyfillsOptions = {}): P
 			if (shouldDetectErrorModules && initialOptions.write !== false) {
 				throw new Error(`The "write" build option must be set to false when using the "error" polyfill type`);
 			}
+
+			const { format, platform } = initialOptions;
+			const isEsmOutput = format === 'esm' || (!format && platform === 'neutral');
 
 			const root = initialOptions.absWorkingDir ?? process.cwd();
 
@@ -109,6 +120,7 @@ export const nodeModulesPolyfillPlugin = (options: NodePolyfillsOptions = {}): P
 
 			onLoad({ filter: /.*/, namespace }, loader);
 			onLoad({ filter: /.*/, namespace: commonjsNamespace }, loader);
+			onLoad({ filter: /.*/, namespace: awaitedNamespace }, loader);
 
 			// If we are using fallbacks, we need to handle all builtin modules so that we can replace their contents,
 			// otherwise we only need to handle the modules that are configured (which is everything by default)
@@ -164,10 +176,23 @@ export const nodeModulesPolyfillPlugin = (options: NodePolyfillsOptions = {}): P
 
 				if (!polyfillPath) return result[fallback];
 
-				const ignoreRequire = args.namespace === commonjsNamespace;
-				const isCommonjs = !ignoreRequire && args.kind === 'require-call';
+				const isWorkerThreads = moduleName === WORKER_THREADS;
+				const isWrapper = args.namespace === commonjsNamespace || args.namespace === awaitedNamespace;
 
-				return { namespace: isCommonjs ? commonjsNamespace : namespace, path: args.path, sideEffects: false };
+				let polyfillNamespace = namespace;
+				if (!isWrapper && args.kind === 'require-call') {
+					polyfillNamespace = commonjsNamespace;
+				} else if (!isWrapper && isWorkerThreads && isEsmOutput) {
+					const { exportNames } = await getCachedPolyfillContent(moduleName);
+					if (needsAwait(exportNames)) polyfillNamespace = awaitedNamespace;
+				}
+
+				return {
+					namespace: polyfillNamespace,
+					// The worker receives its data once, so the prefixed and unprefixed specifiers must share one instance
+					path: isWorkerThreads ? moduleName : args.path,
+					sideEffects: false,
+				};
 			};
 
 			onResolve({ filter }, resolver);
